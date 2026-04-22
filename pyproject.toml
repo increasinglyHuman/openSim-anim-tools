@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opensim-anim-tools"
+version = "0.1.0"
+description = "Convert between SL/OpenSim .anim and BVH animation formats"
+readme = "README.md"
+license = "LGPL-2.1-only"
+requires-python = ">=3.10"
+authors = [
+    {name = "Allen Partridge", email = "allen@poqpoq.com"}
+]
+keywords = ["secondlife", "opensim", "animation", "bvh", "bento", "anim"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Topic :: Multimedia :: Graphics :: 3D Modeling",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+
+[project.urls]
+Homepage = "https://github.com/increasinglyHuman/openSim-anim-tools"
+Issues = "https://github.com/increasinglyHuman/openSim-anim-tools/issues"
+
+[project.scripts]
+anim2bvh = "opensim_anim.cli:anim2bvh"
+bvh2anim = "opensim_anim.cli:bvh2anim"
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[tool.setuptools.packages.find]
+include = ["opensim_anim*"]
+
+[tool.setuptools.package-data]
+opensim_anim = ["data/*.xml"]

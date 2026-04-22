@@ -1,0 +1,71 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# ---- Packaging / distribution ----
+*.egg
+*.egg-info/
+dist/
+build/
+wheels/
+pip-wheel-metadata/
+MANIFEST
+
+# ---- Virtual environments ----
+.venv/
+venv/
+env/
+ENV/
+
+# ---- Test / coverage / lint caches ----
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.pytype/
+
+# ---- IDE / editor ----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+
+# ---- OS cruft ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Secrets / env ----
+.env
+.env.*
+!.env.example
+
+# ---- AI / agent operational files ----
+# CLAUDE.md IS checked in (contributor guidance); local-only settings are not.
+.claude/
+.aider*
+.cursor/
+
+# ---- Local scratch / notes ----
+notes/
+scratch/
+tmp/
+*.log
+
+# ---- Animation scratch (but keep test fixtures) ----
+*.anim
+*.bvh
+!tests/fixtures/**/*.anim
+!tests/fixtures/**/*.bvh
+!opensim_anim/data/**
