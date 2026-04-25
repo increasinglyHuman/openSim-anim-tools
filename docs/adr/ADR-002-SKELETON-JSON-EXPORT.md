@@ -1,6 +1,6 @@
 # ADR-002: JSON Export of Bento Skeleton
 
-**Status:** Proposed
+**Status:** Accepted (implemented 2026-04-24)
 **Date:** 2026-04-24
 **Author:** Allen Partridge / Claude (BlackBox IK Animator team)
 **Relates to:** ADR-001 (.anim ↔ BVH Converter), BlackBoxIKAnimator ADR-009/010 (finger retargeting)
@@ -175,11 +175,13 @@ class Skeleton:
 - Schema stability: golden-file test against checked-in `tests/fixtures/linden_skeleton_v1.json`.
 - Filter correctness: `base_only=True` excludes all `support == "extended"` bones; `subtree=["mWristLeft"]` includes only that subtree plus root chain (or just that subtree — TBD).
 
-## Open Questions
+## Resolved Decisions (Implementation Notes)
 
-1. **Subtree semantics:** Does `--subtree mWristLeft` include the parent chain back to the root, or just `mWristLeft` and its descendants? Recommend: just descendants (consumer can request multiple subtrees if they want context), but flag is bikeshed-able.
-2. **`source.file` path:** Absolute path leaks user's filesystem; basename only is more portable. Recommend: basename.
-3. **`exportedAt` reproducibility:** Hard-coding a timestamp breaks bit-for-bit reproducible builds. Recommend: omit by default, opt in with `--include-timestamp`.
+1. **Subtree semantics:** Descendants-only — `--subtree mWristLeft` exports the wrist + finger subtree, no spine ancestors. Consumers wanting context pass multiple roots: `--subtree mPelvis,mWristLeft`. The pre-existing `Skeleton.required_bones()` (which DOES include ancestors back to root) is unchanged and remains the BVH writer's helper.
+2. **`source.file`:** Basename only (no filesystem path leak in portable artifacts).
+3. **`exportedAt`:** Omitted by default; opt-in via `--include-timestamp`. Reproducible-build friendly.
+4. **Schema metadata field:** `viewerVersion` from the original draft was renamed to `skeletonFormatVersion` and read from the XML's `<linden_skeleton version="X.Y">` attribute — more accurate than guessing the viewer source.
+5. **Filter parent bridging:** When filters exclude intermediate bones (e.g. `--base-only` drops Bento spine bones), each surviving bone's `parent` field is rewritten to its nearest *visible* ancestor. Parent chain stays self-consistent in the output regardless of filter combinations.
 
 ## Effort Estimate
 
