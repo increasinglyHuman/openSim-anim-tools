@@ -1,12 +1,13 @@
 """
-cli — entry points for the anim2bvh and bvh2anim console scripts.
+cli — entry points for the anim2bvh, bvh2anim, and opensim-skeleton scripts.
 
 Depends on: anim_parser, bvh_writer, skeleton
 Depended on by: pyproject.toml [project.scripts]
 
-Both commands accept either a single file or a directory (batch mode). In
-batch mode, input files are converted in parallel directory layout under the
-output path. bvh2anim is a scaffold — see Roadmap in README.
+`anim2bvh` and `bvh2anim` accept either a single file or a directory (batch
+mode); in batch mode, output mirrors the input directory layout.
+`opensim-skeleton` (per ADR-002) emits the SL Bento skeleton as JSON for
+downstream tools that need a ground-truth reference. bvh2anim is a scaffold.
 """
 
 from __future__ import annotations
@@ -150,3 +151,76 @@ def bvh2anim(argv: List[str] | None = None) -> int:
         file=sys.stderr,
     )
     return 2
+
+
+# -----------------------------------------------------------------------------
+# opensim-skeleton — JSON export of the Bento skeleton (ADR-002)
+# -----------------------------------------------------------------------------
+
+def opensim_skeleton(argv: List[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="opensim-skeleton",
+        description="Export the SL/OpenSim Bento skeleton as JSON "
+        "for downstream tools (BlackBox IK Animator, retargeting validation, etc.).",
+    )
+    parser.add_argument(
+        "input",
+        type=Path,
+        nargs="?",
+        help="path to avatar_skeleton.xml (default: bundled Bento skeleton)",
+    )
+    parser.add_argument(
+        "-o",
+        "--output",
+        type=Path,
+        help="output JSON file (default: stdout)",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="emit JSON (currently the only supported format; reserved for future formats)",
+    )
+    parser.add_argument(
+        "--base-only",
+        action="store_true",
+        help="exclude Bento extended bones (face, fingers, wings, tail, extra spine)",
+    )
+    parser.add_argument(
+        "--subtree",
+        type=lambda s: [n.strip() for n in s.split(",") if n.strip()],
+        metavar="BONE[,BONE...]",
+        help="export only these bones and their descendants (comma-separated, "
+        "e.g. mWristLeft,mWristRight for hand-only)",
+    )
+    parser.add_argument(
+        "--include-timestamp",
+        action="store_true",
+        help="add UTC `exportedAt` to source metadata (off by default for "
+        "reproducible builds)",
+    )
+    parser.add_argument(
+        "--indent",
+        type=int,
+        default=2,
+        help="JSON indentation (default: 2; use 0 for compact)",
+    )
+    args = parser.parse_args(argv)
+
+    skel = Skeleton.load(args.input) if args.input else Skeleton.load_bundled()
+
+    # `--json` is currently the implicit default since it's the only format,
+    # but accepting the flag now keeps the CLI stable when other formats
+    # (e.g. --three-js, --babylon) get added.
+    text = skel.to_json(
+        indent=args.indent if args.indent > 0 else None,
+        base_only=args.base_only,
+        subtree=args.subtree,
+        include_timestamp=args.include_timestamp,
+    )
+
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(text)
+    else:
+        print(text)
+    return 0
