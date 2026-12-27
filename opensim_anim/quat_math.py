@@ -176,20 +176,19 @@ def quat_to_euler_zxy(q: Quat) -> Tuple[float, float, float]:
     """
     x, y, z, w = normalize(q)
 
-    # Derived from the rotation-matrix form of R = Rz * Rx * Ry. The X-row
-    # element R21 = 2*(y*z + w*x) isolates sin(X); the Z and Y angles fall
-    # out of the remaining matrix elements.
-    sin_x = clamp(2.0 * (y * z + w * x), -1.0, 1.0)
-    ex = math.asin(sin_x)
+    # In Rz * Rx * Ry, (-R01, R11) = cos(X) * (sin(Z), cos(Z)).
+    sin_z_cos_x = 2.0 * (w * z - x * y)
+    cos_z_cos_x = 1.0 - 2.0 * (x * x + z * z)
+    cos_x = math.hypot(sin_z_cos_x, cos_z_cos_x)
+    ex = math.atan2(2.0 * (y * z + w * x), cos_x)
 
-    # Gimbal-lock guard: when cos(X) ~ 0, Z and Y are underdetermined — fold
-    # all rotation into Z (standard convention).
-    if abs(sin_x) > 0.99999:
-        ez = math.atan2(-2.0 * (x * y - w * z), 1.0 - 2.0 * (x * x + z * z))
-        ey = 0.0
-        return (ez, ex, ey)
+    if cos_x < 1e-8:
+        # At X = ±π/2 only Z ± Y is identifiable. R10 and R00
+        # still give its sine and cosine even when R01 and R11 vanish.
+        ez = math.atan2(2.0 * (x * y + w * z), 1.0 - 2.0 * (y * y + z * z))
+        return (ez, ex, 0.0)
 
-    ez = math.atan2(2.0 * (w * z - x * y), 1.0 - 2.0 * (x * x + z * z))
+    ez = math.atan2(sin_z_cos_x, cos_z_cos_x)
     ey = math.atan2(2.0 * (w * y - x * z), 1.0 - 2.0 * (x * x + y * y))
     return (ez, ex, ey)
 
