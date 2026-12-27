@@ -110,5 +110,13 @@ class TestEulerRoundTrip:
         assert ex2 == pytest.approx(ex, abs=1e-6)
         assert ey2 == pytest.approx(ey, abs=1e-6)
 
+    @pytest.mark.parametrize("pitch", [90.0, -90.0, 89.9, -89.9])
+    def test_orientation_survives_gimbal_lock(self, pitch):
+        # Euler tuples need not be unique. Compare the orientations instead.
+        q = euler_zxy_to_quat(*map(math.radians, (30.0, pitch, 50.0)))
+        q2 = euler_zxy_to_quat(*quat_to_euler_zxy(q))
+        alignment = abs(sum(a * b for a, b in zip(q, q2)))
+        assert alignment == pytest.approx(1.0, abs=1e-12)
+
     def test_identity_quat_is_zero_euler(self):
         assert quat_to_euler_zxy((0.0, 0.0, 0.0, 1.0)) == (0.0, 0.0, 0.0)
